@@ -110,10 +110,10 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
 @media(max-width:340px){.new-year-note .season-date{display:none}}
 
 
-/* Boundary option: Swiss registration marks */
-.about-surface::before,.about-surface::after{content:"";position:absolute;left:0;right:0;height:2px;z-index:2;pointer-events:none;background:linear-gradient(#173a2b,#173a2b) center/100% 1px no-repeat}
-.about-surface::before{top:0;background:linear-gradient(#963f39,#963f39) clamp(22px,5vw,80px) center/14px 2px no-repeat,linear-gradient(#173a2b,#173a2b) center/100% 1px no-repeat}
-.about-surface::after{bottom:0;background:linear-gradient(#963f39,#963f39) calc(100% - clamp(22px,5vw,80px)) center/14px 2px no-repeat,linear-gradient(#173a2b,#173a2b) center/100% 1px no-repeat}
+/* Boundary option: quiet Swiss corner marks */
+.about-surface::before,.about-surface::after{content:"";position:absolute;left:0;right:0;height:12px;z-index:2;pointer-events:none;--edge-inset:clamp(22px,5vw,80px)}
+.about-surface::before{top:0;background:linear-gradient(#a84f46,#a84f46) var(--edge-inset) top/24px 2px no-repeat,linear-gradient(#a84f46,#a84f46) var(--edge-inset) top/2px 12px no-repeat,linear-gradient(#73897b,#73897b) left top/100% 2px no-repeat}
+.about-surface::after{bottom:0;background:linear-gradient(#a84f46,#a84f46) calc(100% - var(--edge-inset)) bottom/24px 2px no-repeat,linear-gradient(#a84f46,#a84f46) calc(100% - var(--edge-inset)) bottom/2px 12px no-repeat,linear-gradient(#73897b,#73897b) left bottom/100% 2px no-repeat}
 </style>
 </head>
 <body>
