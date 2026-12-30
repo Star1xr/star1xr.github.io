@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a5aaa3">
-<meta name="description" content="Star1xr — independent developer focused on C++, Rust and open-source software.">
+<meta name="description" content="Star1xr's C++ and Rust projects, including Rootline and Android ports.">
 <title>Star1xr — Open Source</title>
 <link rel="icon" href="https://avatars.githubusercontent.com/u/166748405?v=4&amp;s=64" sizes="64x64">
 <style>
@@ -191,6 +191,9 @@ header nav a,header nav a:hover,header nav a:active{position:relative;text-decor
 header nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1.5px;background:currentColor;border-radius:.75px;transform:scaleX(0);transform-origin:left center;opacity:0;pointer-events:none;transition:transform .26s cubic-bezier(.2,.75,.25,1),opacity .20s ease}
 header nav a:active::after,header nav a[aria-current="location"]::after{transform:scaleX(1);opacity:1}
 @media(hover:hover) and (pointer:fine){header:not([data-touch-navigation]) nav a:hover::after{transform:scaleX(1);opacity:1}}
+
+/* Project links reuse the existing release-row styling. */
+.projects .project-entry{align-items:center;text-decoration:none}.projects .project-entry+.project-entry{margin-top:0;border-top:0}.projects .project-entry>span:nth-child(2){min-width:0;flex:1}.projects .project-entry strong{font-weight:700;display:block;overflow-wrap:anywhere}.projects .project-entry small{display:block;font:inherit;font-weight:400;color:var(--muted);margin-top:.25em}.projects .project-arrow{flex:none;margin-left:auto}.projects .project-entry:hover strong{text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -205,7 +208,7 @@ header nav a:active::after,header nav a[aria-current="location"]::after{transfor
 <p class="kicker">INDEPENDENT DEVELOPER <span class="red">/</span> OPEN SOURCE</p>
 <h1>star1xr<span>.</span></h1>
 <p class="hero-desc">C++, Rust &amp; open-source<br>software.</p>
-<p class="hero-copy">A personal site for the libraries and open-source software I plan to build.</p>
+<p class="hero-copy">A home for my projects, source code and releases.</p>
 <div class="new-year-note"><svg aria-hidden="true" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M20 3V15M13.5 6.5 20 12l6.5-5.5"/><path d="M20 3V15M13.5 6.5 20 12l6.5-5.5" transform="rotate(60 20 20)"/><path d="M20 3V15M13.5 6.5 20 12l6.5-5.5" transform="rotate(120 20 20)"/><path d="M20 3V15M13.5 6.5 20 12l6.5-5.5" transform="rotate(180 20 20)"/><path d="M20 3V15M13.5 6.5 20 12l6.5-5.5" transform="rotate(240 20 20)"/><path d="M20 3V15M13.5 6.5 20 12l6.5-5.5" transform="rotate(300 20 20)"/></g><rect x="17.4" y="17.4" width="5.2" height="5.2" fill="var(--red)" transform="rotate(45 20 20)"/></svg><span>HAPPY NEW YEAR</span><span class="season-date">25 DEC / 10 JAN</span></div>
 </div>
 <div aria-hidden="true"></div>
@@ -217,14 +220,21 @@ header nav a:active::after,header nav a[aria-current="location"]::after{transfor
 <div class="shell"><div class="section">
 <p class="section-label" data-wipe>ABOUT</p>
 <div>
-<h2 data-wipe>Technical<br>focus.</h2>
-<p class="lede" data-rise>I develop C++ projects and am expanding into Rust libraries and open-source software. Releases, source code and documentation will be collected here.</p>
-<div class="focus" data-rise><div class="focus-row"><strong>Languages</strong><span>C++ · Rust</span></div><div class="focus-row"><strong>Focus</strong><span>Reusable libraries and well-documented interfaces</span></div><div class="focus-row"><strong>Distribution</strong><span>Open-source repositories and releases</span></div></div>
+<h2 data-wipe>What I<br>build.</h2>
+<p class="lede" data-rise>I write native software in C++ and Rust. Recently, I've been working on developer tools and Android ports.</p>
+<div class="focus" data-rise><div class="focus-row"><strong>Languages</strong><span>C++ · Rust</span></div><div class="focus-row"><strong>Focus</strong><span>Developer tools, native software and libraries</span></div><div class="focus-row"><strong>Releases</strong><span>GitHub and npm</span></div></div>
 </div></div></div>
 </section>
 <section class="projects" id="projects"><div class="shell"><div class="section">
 <p class="section-label" data-wipe>PROJECTS</p>
-<div><h2 data-wipe>Projects.</h2><p data-rise>Open-source projects and Rust libraries will appear here soon.</p><div class="release" data-rise><i aria-hidden="true"></i><span>COMING SOON</span></div></div>
+<div><h2 data-wipe>Projects.</h2><p data-rise>Some of the public repositories I'm working on.</p>
+<div class="project-list" data-rise>
+<a class="release project-entry" href="https://github.com/Star1xr/rootline" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><strong>Rootline</strong><small>Rust CLI for repository inspection and build-tool checks.</small></span><span class="project-arrow" aria-hidden="true">↗</span></a>
+<a class="release project-entry" href="https://github.com/Star1xr/dsu-bridge" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><strong>DSU Bridge</strong><small>Controller and motion input from an iPhone to Android through Shizuku.</small></span><span class="project-arrow" aria-hidden="true">↗</span></a>
+<a class="release project-entry" href="https://github.com/Star1xr/SuperMarioBros-C-Android" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><strong>SuperMarioBros-C Android</strong><small>Android port of the C++ recreation, with touch and gamepad controls.</small></span><span class="project-arrow" aria-hidden="true">↗</span></a>
+<a class="release project-entry" href="https://github.com/Star1xr/dxvk-native-android" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><strong>DXVK Native Android</strong><small>Android fork of DXVK Native for Direct3D 9 and 11.</small></span><span class="project-arrow" aria-hidden="true">↗</span></a>
+<a class="release project-entry" href="https://github.com/Star1xr/srcengoveye" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><strong>Source Engine Launcher</strong><small>Source Engine launcher for Android.</small></span><span class="project-arrow" aria-hidden="true">↗</span></a>
+</div></div>
 </div></div></section>
 <div class="shell"><footer class="footer"><strong>star1xr<span>.</span></strong><p>Independent developer · Open source</p><a href="https://github.com/Star1xr" target="_blank" rel="noopener noreferrer">View GitHub profile</a></footer></div>
 <script>
