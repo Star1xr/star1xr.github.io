@@ -126,45 +126,45 @@ header.is-floating.on-dark .brand span{color:#e0655e}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.is-floating::before{background-color:#c3cbbf}header.is-floating.on-dark::before{background-color:#244a39}}
 @media(max-width:620px){.header-slot{height:67px}header{height:67px}header::before{top:7px;height:53px;width:calc(100vw - 20px)}}
 
-/* Compact tablet layout: approximately 75% of desktop-scale typography and spacing,
+/* Compact tablet layout: compact typography and spacing tuned to the tablet at 87.5% of the prior design,
    without browser zoom or changing the document-coordinate animation canvas. */
 @media (min-width:680px) and (max-width:1800px) and (min-height:600px) and (pointer:coarse){
-  html{scroll-padding-top:68px}
-  .shell{max-width:1080px;padding:0 clamp(17px,5vw,60px)}
-  .header-slot,header{height:57px}
-  header{width:calc(min(100%,1080px) - 2 * clamp(17px,5vw,60px))}
-  header::before{top:6px;height:45px;border-radius:17px;width:calc(100vw - 24px)}
-  .brand{font-size:19px}
-  nav{font-size:13px;gap:clamp(15px,2.25vw,34px)}
-  nav a{padding:11px 0}
-  .hero{min-height:clamp(375px,82svh,630px);padding:clamp(51px,7.5vh,84px) 0 20px}
-  .hero-main{gap:26px}
-  .hero-content{max-width:525px}
-  .kicker,.small-label{font-size:12px}
-  .kicker{margin-bottom:18px}
-  .hero h1{font-size:clamp(63px,10.125vw,135px);margin-bottom:23px}
-  .hero-desc{font-size:clamp(23px,2.475vw,35px)}
-  .hero-copy{max-width:330px;font-size:14px;margin-top:17px}
-  html.new-year .new-year-note{margin-top:17px;padding:7px 10px;gap:8px;font-size:11px}
-  .new-year-note svg{width:18px;height:18px}
+  html{scroll-padding-top:59.5px}
+  .shell{max-width:945px;padding:0 clamp(14.875px,5vw,52.5px)}
+  .header-slot,header{height:49.875px}
+  header{width:calc(min(100%,945px) - 2 * clamp(14.875px,5vw,52.5px))}
+  header::before{top:5.25px;height:39.375px;border-radius:14.875px;width:calc(100vw - 24px)}
+  .brand{font-size:16.625px}
+  nav{font-size:12px;gap:clamp(13.125px,1.969vw,29.75px)}
+  nav a{padding:13px 0}
+  .hero{min-height:clamp(328.125px,82svh,551.25px);padding:clamp(44.625px,6.563vh,73.5px) 0 17.5px}
+  .hero-main{gap:22.75px}
+  .hero-content{max-width:459.375px}
+  .kicker,.small-label{font-size:11px}
+  .kicker{margin-bottom:15.75px}
+  .hero h1{font-size:clamp(55.125px,8.859vw,118.125px);margin-bottom:20.125px}
+  .hero-desc{font-size:clamp(20.125px,2.166vw,30.625px)}
+  .hero-copy{max-width:288.75px;font-size:13px;margin-top:14.875px}
+  html.new-year .new-year-note{margin-top:14.875px;padding:6.125px 8.75px;gap:7px;font-size:10.5px}
+  .new-year-note svg{width:15.75px;height:15.75px}
   .new-year-note .season-date{font-size:10px}
-  .hero-bottom{margin-top:32px;padding-top:13px;font-size:12px;gap:14px}
-  .section{padding:clamp(52px,6vw,83px) 0;gap:clamp(24px,5.25vw,75px)}
-  .section-label{font-size:12px}
-  .about-surface .section-label{margin-top:10px}
-  h2{font-size:clamp(36px,5.1vw,69px);margin-bottom:18px}
-  .lede{font-size:clamp(16px,1.5vw,21px);margin-bottom:25px}
-  .focus{margin-top:27px}
-  .focus-row{gap:14px;padding:14px 0}
-  .focus-row strong{font-size:12px}
-  .focus-row span{font-size:15px}
-  .projects p{font-size:16px}
-  .projects .release{max-width:460px}
-  .release{margin-top:26px;padding:15px 0;font-size:12px;gap:10px}
-  .release i{width:10px;height:10px}
-  .footer{padding:25px 0 33px;gap:18px}
-  .footer strong{font-size:19px}
-  .footer p,.footer a{font-size:12px}
+  .hero-bottom{margin-top:28px;padding-top:11.375px;font-size:11px;gap:12.25px}
+  .section{padding:clamp(45.5px,5.25vw,72.625px) 0;gap:clamp(21px,4.594vw,65.625px)}
+  .section-label{font-size:11px}
+  .about-surface .section-label{margin-top:8.75px}
+  h2{font-size:clamp(31.5px,4.462vw,60.375px);margin-bottom:15.75px}
+  .lede{font-size:clamp(14px,1.313vw,18.375px);margin-bottom:21.875px}
+  .focus{margin-top:23.625px}
+  .focus-row{gap:12.25px;padding:12.25px 0}
+  .focus-row strong{font-size:11px}
+  .focus-row span{font-size:13.125px}
+  .projects p{font-size:14px}
+  .projects .release{max-width:402.5px}
+  .release{margin-top:22.75px;padding:13.125px 0;font-size:11px;gap:8.75px}
+  .release i{width:8.75px;height:8.75px}
+  .footer{padding:21.875px 0 28.875px;gap:15.75px}
+  .footer strong{font-size:16.625px}
+  .footer p,.footer a{font-size:11px}
 }
 </style>
 </head>
