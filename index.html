@@ -112,13 +112,26 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
 
 /* The existing halftone field grows into the green section, rather than using a separate border. */
 .section-fill{inset:min(34px,6vw) 0;}
+
+/* The header and its glass layer keep the same geometry throughout scrolling. */
+html{scroll-padding-top:87px}
+.header-slot{height:76px}
+header{position:fixed;z-index:19;top:0;left:50%;transform:translateX(-50%);width:calc(min(100%,1440px) - 2 * clamp(22px,5vw,80px));height:76px;color:var(--ink);transition:color .32s ease,border-bottom-color .6s ease;}
+header::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:calc(100vw - 24px);height:56px;border-radius:21px;z-index:-1;pointer-events:none;opacity:0;background-color:rgba(196,204,192,.45);backdrop-filter:blur(0px) saturate(1);-webkit-backdrop-filter:blur(0px) saturate(1);transition:opacity .65s ease,backdrop-filter .65s ease,-webkit-backdrop-filter .65s ease,background-color .32s ease;}
+header.is-floating{border-bottom-color:transparent;color:#141a16}
+header.is-floating::before{opacity:1;backdrop-filter:blur(21px) saturate(1.12);-webkit-backdrop-filter:blur(21px) saturate(1.12)}
+header.is-floating.on-dark{color:#f0f2ed}
+header.is-floating.on-dark::before{background-color:rgba(24,60,45,.49)}
+header.is-floating.on-dark .brand span{color:#e0655e}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.is-floating::before{background-color:#c3cbbf}header.is-floating.on-dark::before{background-color:#244a39}}
+@media(max-width:620px){.header-slot{height:67px}header{height:67px}header::before{top:7px;height:53px;width:calc(100vw - 20px)}}
 </style>
 </head>
 <body>
 <canvas id="ripple" aria-hidden="true"></canvas>
 <div class="progress" aria-hidden="true"></div>
 <div class="shell">
-<header><a href="#home" class="brand" aria-label="Star1xr, home">star1xr<span>.</span></a><nav aria-label="Main navigation"><a href="#about">About</a><a href="#projects">Projects</a><a href="https://github.com/Star1xr" target="_blank" rel="noopener noreferrer">GitHub</a></nav></header>
+<div class="header-slot"><header><a href="#home" class="brand" aria-label="Star1xr, home">star1xr<span>.</span></a><nav aria-label="Main navigation"><a href="#about">About</a><a href="#projects">Projects</a><a href="https://github.com/Star1xr" target="_blank" rel="noopener noreferrer">GitHub</a></nav></header></div>
 <main id="home">
 <div class="hero">
 <div class="hero-main">
@@ -166,6 +179,26 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
     elements.forEach(el=>observer.observe(el));
   }else elements.forEach(el=>el.classList.add('is-visible'));
   const canvas=document.querySelector('#ripple'),ctx=canvas.getContext('2d',{alpha:true}),about=document.querySelector('#about'),fill=document.querySelector('.section-fill'),projects=document.querySelector('#projects'),progress=document.querySelector('.progress');
+
+  // The fixed element moves independently of the animated document canvas.
+  const navHeader=document.querySelector('header'), headerSlot=document.querySelector('.header-slot');
+  let navFrame=0, floating=false, dark=false;
+  function updateNavigation(){
+    navFrame=0;
+    const y=window.scrollY;
+    const shouldFloat=floating?y>25:y>65;
+    if(shouldFloat!==floating){floating=shouldFloat;navHeader.classList.toggle('is-floating',floating)}
+    const r=about.getBoundingClientRect();
+    const center=navHeader.offsetHeight/2;
+    // Match the page section at the pill center, with a small hysteresis at the halftone edge.
+    const edge=dark?0:12;
+    const shouldDark=floating&&r.top+edge<center&&r.bottom-edge>center;
+    if(shouldDark!==dark){dark=shouldDark;navHeader.classList.toggle('on-dark',dark)}
+  }
+  function scheduleNavigation(){if(!navFrame)navFrame=requestAnimationFrame(updateNavigation)}
+  addEventListener('scroll',scheduleNavigation,{passive:true});
+  addEventListener('resize',scheduleNavigation,{passive:true});
+  updateNavigation();
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   let paused=media.matches, frozenTime=1.8;
   let w=0,h=0,step=16,ratio=1,frame=0,last=0,ox=0,oy=0,tx=0,ty=0,interacted=0,downPulse=null,dirty=true,painted=false;
@@ -180,7 +213,7 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     ox=tx=w*(w<620?.8:.74);oy=ty=innerHeight*.5;dirty=true;
   }
-  const quietElements=[...document.querySelectorAll('.hero-content,header nav,.brand,.hero-bottom,.section-label,.about-surface .section>div,.projects .section>div,footer strong,footer p,footer a')];
+  const quietElements=[...document.querySelectorAll('.hero-content,.hero-bottom,.section-label,.about-surface .section>div,.projects .section>div,footer strong,footer p,footer a')];
   const lightPalette=['#859184','#52775d','#305a42','#1b4230'];
   const darkPalette=['#3a634b','#5c866c','#86a58b','#b7c6ad'];
   function updateSectionEdge(){if(fill.style.clipPath!=='none')fill.style.clipPath='none'}
@@ -211,7 +244,11 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
     if(!w||!h)return;
     const t=paused?frozenTime:now/1000, sy=scrollY;if(!paused)frozenTime=t;
     const section=about.getBoundingClientRect(),bounds={top:section.top+sy,bottom:section.bottom+sy};
-    const zones=quietElements.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top+sy,bottom:r.bottom+sy}});const clears=clearanceMask(zones,sy,now),cols=maskW;
+    const zones=quietElements.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top+sy,bottom:r.bottom+sy}});
+    // Keep the original header's quiet zones fixed to its document slot instead of following the pill.
+    const slot=headerSlot.getBoundingClientRect(),brand=navHeader.querySelector('.brand').getBoundingClientRect(),nav=navHeader.querySelector('nav').getBoundingClientRect(),headerY=slot.top+sy,mid=headerY+slot.height/2;
+    zones.push({left:slot.left,right:slot.left+brand.width,top:mid-brand.height/2,bottom:mid+brand.height/2},{left:slot.right-nav.width,right:slot.right,top:mid-nav.height/2,bottom:mid+nav.height/2});
+    const clears=clearanceMask(zones,sy,now),cols=maskW;
     // Initial paint covers entire document so fast flings never expose an unpainted boundary.
     // Afterward, refresh just the visible area plus overscan; older pixels move with the page.
     const renderTop=painted?Math.max(0,Math.floor((sy-96)/step)*step):0;
