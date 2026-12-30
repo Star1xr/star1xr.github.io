@@ -109,6 +109,9 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
 @media(max-width:620px){html.new-year .new-year-note{margin-top:16px;gap:8px;padding:7px 9px;font-size:12px}}
 @media(max-width:340px){.new-year-note .season-date{display:none}}
 
+
+/* The existing halftone field grows into the green section, rather than using a separate border. */
+.section-fill{inset:min(34px,6vw) 0;}
 </style>
 </head>
 <body>
@@ -178,15 +181,18 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
   const quietElements=[...document.querySelectorAll('.hero-content,header nav,.brand,.hero-bottom,.section-label,.about-surface .section>div,.projects .section>div,footer strong,footer p,footer a')];
   const lightPalette=['#859184','#52775d','#305a42','#1b4230'];
   const darkPalette=['#3a634b','#5c866c','#86a58b','#b7c6ad'];
-  function updateSectionEdge(){
-    fill.style.clipPath='inset(32px 0)'; // straight, static green-section boundaries
-  }
+  function updateSectionEdge(){fill.style.clipPath='none'}
+  const solidGreen=[30,71,53], toRgb=hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
+  const mergingPalette=Array.from({length:33},(_,k)=>lightPalette.map(hex=>{
+    const a=toRgb(hex),m=k/32;return 'rgb('+a.map((v,i)=>Math.round(v+(solidGreen[i]-v)*m)).join(',')+')'
+  }));
+
   function render(now){
     if(!w||!h)return;
     const t=paused?frozenTime:now/1000, sy=scrollY;if(!paused)frozenTime=t;
     const bounds=about.getBoundingClientRect(),top=clamp(bounds.top,0,h),bottom=clamp(bounds.bottom,0,h);
     const zones=quietElements.map(el=>el.getBoundingClientRect()).filter(r=>r.bottom>-100&&r.top<h+100);
-    ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);
+    ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);const mergedDots=[];const mergeCore=Math.min(34,w*.06),mergeStart=-step*.7;
     if(now-interacted>1900||paused){tx=w*.74;ty=h*.50;}
     ox+=(tx-ox)*.04;oy+=(ty-oy)*.04;
     const pointerShift=(ox-w*.74)*.003;
@@ -195,7 +201,7 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
     for(let y=step/2;y<h;y+=step){
       
       for(let x=step/2;x<w;x+=step){
-        const dark=y>=bounds.top&&y<bounds.bottom,palette=dark?darkPalette:lightPalette;
+        const distanceToSection=Math.min(y-bounds.top,bounds.bottom-y);
         // The continuous halftone field is scrolled through, not reset at section boundaries.
         const phase=x*.0115+y*.016-scrollPhase-t*.42+pointerShift;
         const curl=Math.sin(y*.010-x*.004+t*.31+sy*.0042);
@@ -215,10 +221,27 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
         const strength=Math.pow(energy,1.6);
         const dotRadius=.75+step*.37*strength*clear;
         const color=Math.min(3,Math.floor(energy*4));
-        ctx.fillStyle=palette[color];ctx.globalAlpha=(dark?.15:.14)+strength*.69*clear;
-        ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
+        const baseAlpha=.14+strength*.69*clear;
+        if(distanceToSection<mergeStart){
+          ctx.fillStyle=lightPalette[color];ctx.globalAlpha=baseAlpha;
+          ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
+        }else if(distanceToSection<mergeCore+step){
+          const p=smooth((distanceToSection-mergeStart)/(mergeCore-mergeStart));
+          // Existing wave energy controls how quickly each of the same dots merges.
+          const grow=clamp(p+(energy-.5)*.45*4*p*(1-p));
+          const rr=dotRadius+(step*.79-dotRadius)*grow;
+          ctx.globalAlpha=baseAlpha+(1-baseAlpha)*grow;
+          ctx.fillStyle=mergingPalette[Math.round(grow*32)][color];
+          ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
+          const darkAlpha=(.15+strength*.69*clear)*smooth((distanceToSection-mergeCore*.32)/(mergeCore*.68+step));
+          if(darkAlpha>0)mergedDots.push([x,y,dotRadius,color,darkAlpha]);
+        }else{
+          ctx.fillStyle=darkPalette[color];ctx.globalAlpha=.15+strength*.69*clear;
+          ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
+        }
       }
     }
+    for(const [x,y,rad,color,alpha] of mergedDots){ctx.fillStyle=darkPalette[color];ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill()}
     ctx.globalAlpha=1;dirty=false;
   }
   function loop(now){
