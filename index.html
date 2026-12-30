@@ -177,7 +177,6 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
   }
   const quietElements=[...document.querySelectorAll('.hero-content,header nav,.brand,.hero-bottom,.section-label,.about-surface .section>div,.projects .section>div,footer strong,footer p,footer a')];
   const lightPalette=['#859184','#52775d','#305a42','#1b4230'];
-  const darkPalette=['#3a634b','#5c866c','#86a58b','#b7c6ad'];
   const edgeStep=16;
   function seam(x,sy){const px=Math.floor(x/edgeStep)*edgeStep;return edgeStep*Math.round(1.05*Math.sin(px*.017+sy*.012)+.75*Math.cos(px*.037-sy*.008))}
   function updateSectionEdge(){
@@ -200,7 +199,9 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
     for(let y=step/2;y<h;y+=step){
       
       for(let x=step/2;x<w;x+=step){
-        const dark=y>=bounds.top+seam(x,sy)&&y<bounds.bottom+seam(x,sy),palette=dark?darkPalette:lightPalette;
+        const dark=y>=bounds.top+seam(x,sy)&&y<bounds.bottom+seam(x,sy);
+        if(dark)continue; // Keep the green overlay solid; the light field still animates.
+        const palette=lightPalette;
         // The continuous halftone field is scrolled through, not reset at section boundaries.
         const phase=x*.0115+y*.016-scrollPhase-t*.42+pointerShift;
         const curl=Math.sin(y*.010-x*.004+t*.31+sy*.0042);
@@ -220,7 +221,7 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
         const strength=Math.pow(energy,1.6);
         const dotRadius=.75+step*.37*strength*clear;
         const color=Math.min(3,Math.floor(energy*4));
-        ctx.fillStyle=palette[color];ctx.globalAlpha=(dark?.15:.14)+strength*.69*clear;
+        ctx.fillStyle=palette[color];ctx.globalAlpha=.14+strength*.69*clear;
         ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
       }
     }
