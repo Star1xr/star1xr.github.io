@@ -177,6 +177,15 @@ header a:focus{outline:2px solid var(--red);outline-offset:5px}
   header a:focus-visible{outline:2px solid var(--red);outline-offset:5px}
 }
 #home:focus,#about:focus,#projects:focus{outline:none}
+
+/* Some mobile browsers expose touch focus as focus-visible. Track input modality
+   instead of suppressing the keyboard focus outline globally. */
+header,header a,header a *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
+header[data-pointer-navigation] a:focus,
+header[data-pointer-navigation] a:focus-visible,
+header a:active{outline:0!important;box-shadow:none!important}
+#home:target,#about:target,#projects:target,#home:focus,#about:focus,#projects:focus{outline:none!important}
+@media(hover:none){header a:hover{text-decoration:none}}
 </style>
 </head>
 <body>
@@ -234,6 +243,21 @@ header a:focus{outline:2px solid var(--red);outline-offset:5px}
 
   // The fixed element moves independently of the animated document canvas.
   const navHeader=document.querySelector('header'), headerSlot=document.querySelector('.header-slot');
+
+  const navLinks=navHeader.querySelectorAll('a');
+  const pointerNavigation=()=>navHeader.setAttribute('data-pointer-navigation','');
+  navHeader.addEventListener('pointerdown',pointerNavigation,{passive:true});
+  navHeader.addEventListener('touchstart',pointerNavigation,{passive:true});
+  navHeader.addEventListener('mousedown',pointerNavigation,{passive:true});
+  document.addEventListener('keydown',()=>navHeader.removeAttribute('data-pointer-navigation'),true);
+  navLinks.forEach(link=>link.addEventListener('click',event=>{
+    if(!navHeader.hasAttribute('data-pointer-navigation')||event.detail===0)return;
+    // Leave ordinary anchor navigation intact, then release touch-created focus.
+    requestAnimationFrame(()=>{
+      const active=document.activeElement;
+      if(active===link||active?.matches('#home,#about,#projects'))active.blur();
+    });
+  }));
   let navFrame=0, floating=false, dark=false;
   function updateNavigation(){
     navFrame=0;
