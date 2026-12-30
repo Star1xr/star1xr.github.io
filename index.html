@@ -185,6 +185,9 @@ header[data-pointer-navigation] a:focus,
 header[data-pointer-navigation] a:focus-visible,
 header a:active{outline:0!important;box-shadow:none!important}
 #home:target,#about:target,#projects:target,#home:focus,#about:focus,#projects:focus{outline:none!important}
+
+/* The section indicator is independent of pointer/keyboard focus. */
+header nav a:hover,header nav a:active,header nav a[aria-current="location"]{text-decoration:underline;text-underline-offset:5px}
 </style>
 </head>
 <body>
@@ -257,6 +260,16 @@ header a:active{outline:0!important;box-shadow:none!important}
       if(active===link||active?.matches('#home,#about,#projects'))active.blur();
     });
   }));
+
+  function syncNavigationUnderline(){
+    const hash=location.hash;
+    navHeader.querySelectorAll('nav a[href^="#"]').forEach(link=>{
+      if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('hashchange',syncNavigationUnderline);
+  syncNavigationUnderline();
   let navFrame=0, floating=false, dark=false;
   function updateNavigation(){
     navFrame=0;
