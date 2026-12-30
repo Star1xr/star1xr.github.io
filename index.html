@@ -101,6 +101,14 @@ html.js [data-wipe].section-label:not(.is-visible):after{transform:scaleX(0)}htm
 
 @media(max-width:620px){.hero-bottom{grid-template-columns:1fr auto}.hero-bottom>span{grid-column:auto}.hero-main{display:block}.hero{padding-top:43px;min-height:calc(100svh - 67px)}}
 
+/* Annual New Year accents; hidden by default. */
+.new-year-note{display:none}
+html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-content;margin-top:22px;padding:9px 13px;border:1px solid var(--green);font:600 13px/1.4 var(--mono);color:var(--green);letter-spacing:.06em}
+.new-year-note svg{width:22px;height:22px;flex:none}
+.new-year-note .season-date{color:var(--muted);font-size:11px;letter-spacing:0}
+@media(max-width:620px){html.new-year .new-year-note{margin-top:16px;gap:8px;padding:7px 9px;font-size:12px}}
+@media(max-width:340px){.new-year-note .season-date{display:none}}
+
 </style>
 </head>
 <body>
@@ -116,6 +124,7 @@ html.js [data-wipe].section-label:not(.is-visible):after{transform:scaleX(0)}htm
 <h1>star1xr<span>.</span></h1>
 <p class="hero-desc">C++, Rust &amp; open-source<br>software.</p>
 <p class="hero-copy">A personal site for the libraries and open-source software I plan to build.</p>
+<div class="new-year-note"><svg aria-hidden="true" viewBox="0 0 34 34" fill="none"><path d="M17 1v32M1 17h32M6 6l22 22M28 6L6 28" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="6" height="6" fill="var(--red)"/></svg><span>HAPPY NEW YEAR</span><span class="season-date">25 DEC / 10 JAN</span></div>
 </div>
 <div aria-hidden="true"></div>
 </div>
@@ -139,6 +148,14 @@ html.js [data-wipe].section-label:not(.is-visible):after{transform:scaleX(0)}htm
 <script>
 (() => {
   'use strict';
+  function refreshSeason(){
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',month:'numeric',day:'numeric'}).formatToParts(new Date());
+    const month=Number(parts.find(p=>p.type==='month').value),day=Number(parts.find(p=>p.type==='day').value);
+    document.documentElement.classList.toggle('new-year',(month===12&&day>=25)||(month===1&&day<=10));
+  }
+  refreshSeason();
+  setInterval(refreshSeason,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSeason()});
   document.documentElement.classList.add('js');
   const elements=document.querySelectorAll('[data-rise],[data-wipe]');
   if('IntersectionObserver' in window){
