@@ -126,44 +126,44 @@ header.is-floating.on-dark .brand span{color:#e0655e}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.is-floating::before{background-color:#c3cbbf}header.is-floating.on-dark::before{background-color:#244a39}}
 @media(max-width:620px){.header-slot{height:67px}header{height:67px}header::before{top:7px;height:53px;width:calc(100vw - 20px)}}
 
-/* Compact tablet layout: compact typography and spacing tuned to the tablet at 87.5% of the prior design,
+/* Compact tablet layout: fine-tuned typography and spacing for tablet displays,
    without browser zoom or changing the document-coordinate animation canvas. */
-@media (min-width:680px) and (max-width:1800px) and (min-height:600px) and (pointer:coarse){
+@media (min-width:650px) and (max-width:2000px) and (min-height:560px) and (any-pointer:coarse){
   html{scroll-padding-top:59.5px}
-  .shell{max-width:945px;padding:0 clamp(14.875px,5vw,52.5px)}
+  .shell{max-width:900px;padding:0 clamp(14.875px,5vw,52.5px)}
   .header-slot,header{height:49.875px}
-  header{width:calc(min(100%,945px) - 2 * clamp(14.875px,5vw,52.5px))}
+  header{width:calc(min(100%,900px) - 2 * clamp(14.875px,5vw,52.5px))}
   header::before{top:5.25px;height:39.375px;border-radius:14.875px;width:calc(100vw - 24px)}
   .brand{font-size:16.625px}
   nav{font-size:12px;gap:clamp(13.125px,1.969vw,29.75px)}
   nav a{padding:13px 0}
-  .hero{min-height:clamp(328.125px,82svh,551.25px);padding:clamp(44.625px,6.563vh,73.5px) 0 17.5px}
-  .hero-main{gap:22.75px}
-  .hero-content{max-width:459.375px}
+  .hero{min-height:clamp(295.31px,82svh,496.13px);padding:clamp(40.16px,5.91vh,66.15px) 0 15.75px}
+  .hero-main{gap:20.48px}
+  .hero-content{max-width:413.44px}
   .kicker,.small-label{font-size:11px}
-  .kicker{margin-bottom:15.75px}
-  .hero h1{font-size:clamp(55.125px,8.859vw,118.125px);margin-bottom:20.125px}
-  .hero-desc{font-size:clamp(20.125px,2.166vw,30.625px)}
-  .hero-copy{max-width:288.75px;font-size:13px;margin-top:14.875px}
-  html.new-year .new-year-note{margin-top:14.875px;padding:6.125px 8.75px;gap:7px;font-size:10.5px}
-  .new-year-note svg{width:15.75px;height:15.75px}
+  .kicker{margin-bottom:14.18px}
+  .hero h1{font-size:clamp(49.61px,7.97vw,106.31px);margin-bottom:18.11px}
+  .hero-desc{font-size:clamp(18.11px,1.95vw,27.56px)}
+  .hero-copy{max-width:259.88px;font-size:12px;margin-top:13.39px}
+  html.new-year .new-year-note{margin-top:13.39px;padding:6.125px 8.75px;gap:7px;font-size:10.5px}
+  .new-year-note svg{width:14.18px;height:14.18px}
   .new-year-note .season-date{font-size:10px}
-  .hero-bottom{margin-top:28px;padding-top:11.375px;font-size:11px;gap:12.25px}
-  .section{padding:clamp(45.5px,5.25vw,72.625px) 0;gap:clamp(21px,4.594vw,65.625px)}
+  .hero-bottom{margin-top:25.2px;padding-top:11.375px;font-size:11px;gap:11.03px}
+  .section{padding:clamp(40.95px,4.73vw,65.36px) 0;gap:clamp(18.9px,4.13vw,59.06px)}
   .section-label{font-size:11px}
   .about-surface .section-label{margin-top:8.75px}
-  h2{font-size:clamp(31.5px,4.462vw,60.375px);margin-bottom:15.75px}
-  .lede{font-size:clamp(14px,1.313vw,18.375px);margin-bottom:21.875px}
-  .focus{margin-top:23.625px}
-  .focus-row{gap:12.25px;padding:12.25px 0}
+  h2{font-size:clamp(28.35px,4.02vw,54.34px);margin-bottom:14.18px}
+  .lede{font-size:clamp(12.6px,1.18vw,16.54px);margin-bottom:19.69px}
+  .focus{margin-top:21.26px}
+  .focus-row{gap:11.03px;padding:11.03px 0}
   .focus-row strong{font-size:11px}
-  .focus-row span{font-size:13.125px}
-  .projects p{font-size:14px}
-  .projects .release{max-width:402.5px}
-  .release{margin-top:22.75px;padding:13.125px 0;font-size:11px;gap:8.75px}
+  .focus-row span{font-size:12px}
+  .projects p{font-size:13px}
+  .projects .release{max-width:362.25px}
+  .release{margin-top:20.48px;padding:11.81px 0;font-size:11px;gap:8.75px}
   .release i{width:8.75px;height:8.75px}
-  .footer{padding:21.875px 0 28.875px;gap:15.75px}
-  .footer strong{font-size:16.625px}
+  .footer{padding:19.69px 0 25.99px;gap:14.18px}
+  .footer strong{font-size:14.96px}
   .footer p,.footer a{font-size:11px}
 }
 </style>
