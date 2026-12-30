@@ -173,7 +173,7 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
   function resize(){
     const viewport=canvas.getBoundingClientRect();const nw=Math.ceil(viewport.width),nh=Math.max(innerHeight,Math.ceil(viewport.height));
-    if(nw===w&&nh===h)return;w=nw;h=nh;ratio=Math.min(devicePixelRatio||1,1.75);step=w<620?10:12;
+    if(nw===w&&nh===h)return;maskScroll=NaN;w=nw;h=nh;ratio=Math.min(devicePixelRatio||1,matchMedia('(pointer: coarse)').matches?1.25:1.75);step=w<620?10:12;
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ox=tx=w*(w<620?.8:.74);oy=ty=h*.5;dirty=true;
@@ -181,17 +181,35 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
   const quietElements=[...document.querySelectorAll('.hero-content,header nav,.brand,.hero-bottom,.section-label,.about-surface .section>div,.projects .section>div,footer strong,footer p,footer a')];
   const lightPalette=['#859184','#52775d','#305a42','#1b4230'];
   const darkPalette=['#3a634b','#5c866c','#86a58b','#b7c6ad'];
-  function updateSectionEdge(){fill.style.clipPath='none'}
+  function updateSectionEdge(){if(fill.style.clipPath!=='none')fill.style.clipPath='none'}
   const solidGreen=[30,71,53], toRgb=hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
   const mergingPalette=Array.from({length:33},(_,k)=>lightPalette.map(hex=>{
     const a=toRgb(hex),m=k/32;return 'rgb('+a.map((v,i)=>Math.round(v+(solidGreen[i]-v)*m)).join(',')+')'
   }));
 
+  // Compute text clearance once per scroll/layout position; restrict work to each quiet zone.
+  let quietMask=null,maskW=0,maskH=0,maskScroll=NaN,maskStamp=0;
+  function clearanceMask(zones,sy,now){
+    const cols=Math.max(1,Math.ceil(w/step)),rows=Math.max(1,Math.ceil(h/step));
+    if(quietMask&&maskW===cols&&maskH===rows&&maskScroll===sy&&now-maskStamp<200)return quietMask;
+    if(!quietMask||quietMask.length!==cols*rows)quietMask=new Float32Array(cols*rows);
+    quietMask.fill(105);maskW=cols;maskH=rows;maskScroll=sy;maskStamp=now;
+    for(const r of zones){
+      const left=r.left-14,right=r.right+14,top=r.top-12,bottom=r.bottom+12;
+      const x0=Math.max(0,Math.floor((left-105)/step)),x1=Math.min(cols-1,Math.ceil((right+105)/step));
+      const y0=Math.max(0,Math.floor((top-105)/step)),y1=Math.min(rows-1,Math.ceil((bottom+105)/step));
+      for(let j=y0;j<=y1;j++){const y=step*(j+.5),dy=Math.max(0,top-y,y-bottom);if(dy>=105)continue;const off=j*cols;
+        for(let i=x0;i<=x1;i++){const x=step*(i+.5),d=Math.max(dy,left-x,x-right);if(d<quietMask[off+i])quietMask[off+i]=d;}
+      }
+    }
+    for(let i=0;i<quietMask.length;i++){const v=quietMask[i]/105;quietMask[i]=.07+.93*v*v*(3-2*v);}
+    return quietMask;
+  }
   function render(now){
     if(!w||!h)return;
     const t=paused?frozenTime:now/1000, sy=scrollY;if(!paused)frozenTime=t;
     const bounds=about.getBoundingClientRect(),top=clamp(bounds.top,0,h),bottom=clamp(bounds.bottom,0,h);
-    const zones=quietElements.map(el=>el.getBoundingClientRect()).filter(r=>r.bottom>-100&&r.top<h+100);
+    const zones=quietElements.map(el=>el.getBoundingClientRect()).filter(r=>r.bottom>-120&&r.top<h+120);const clears=clearanceMask(zones,sy,now),cols=maskW;
     ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);const mergedDots=[];const mergeCore=Math.min(34,w*.06),mergeStart=-step*.7;
     if(now-interacted>1900||paused){tx=w*.74;ty=h*.50;}
     ox+=(tx-ox)*.04;oy+=(ty-oy)*.04;
@@ -199,9 +217,10 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
     const active=!!downPulse&&now-downPulse.time<1600;
     const scrollPhase=sy*.013;
     for(let y=step/2;y<h;y+=step){
-      
+      const distanceToSection=Math.min(y-bounds.top,bounds.bottom-y);
+      const p=smooth((distanceToSection-mergeStart)/(mergeCore-mergeStart));
+      const darkFade=smooth((distanceToSection-mergeCore*.32)/(mergeCore*.68+step));
       for(let x=step/2;x<w;x+=step){
-        const distanceToSection=Math.min(y-bounds.top,bounds.bottom-y);
         // The continuous halftone field is scrolled through, not reset at section boundaries.
         const phase=x*.0115+y*.016-scrollPhase-t*.42+pointerShift;
         const curl=Math.sin(y*.010-x*.004+t*.31+sy*.0042);
@@ -211,47 +230,37 @@ html.new-year .new-year-note{display:flex;align-items:center;gap:11px;width:fit-
         let energy=clamp(.50+.39*a+.12*b);
         if(active){const dt=(now-downPulse.time)/1000,r=Math.hypot(x-downPulse.x,y-downPulse.y),pulse=Math.exp(-Math.pow((r-dt*240)/66,2))*Math.max(0,1-dt/1.6);energy=clamp(energy+pulse*.22)}
         // Protect the actual text rectangles and gently recover the field outside them.
-        let distance=150;
-        for(const r of zones){
-          const d=Math.max(0,r.left-x-14,x-r.right-14,r.top-y-12,y-r.bottom-12);
-          distance=Math.min(distance,d);
-          if(distance===0)break;
-        }
-        const clear=.07+.93*smooth(distance/105);
+        const clear=clears[Math.floor(y/step)*cols+Math.floor(x/step)];
         const strength=Math.pow(energy,1.6);
         const dotRadius=.75+step*.37*strength*clear;
         const color=Math.min(3,Math.floor(energy*4));
         const baseAlpha=.14+strength*.69*clear;
         if(distanceToSection<mergeStart){
-          ctx.fillStyle=lightPalette[color];ctx.globalAlpha=baseAlpha;
-          ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=lightPalette[color];ctx.globalAlpha=baseAlpha;ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
         }else if(distanceToSection<mergeCore+step){
-          const p=smooth((distanceToSection-mergeStart)/(mergeCore-mergeStart));
           // Existing wave energy controls how quickly each of the same dots merges.
           const grow=clamp(p+(energy-.5)*.45*4*p*(1-p));
           const rr=dotRadius+(step*.79-dotRadius)*grow;
-          ctx.globalAlpha=baseAlpha+(1-baseAlpha)*grow;
-          ctx.fillStyle=mergingPalette[Math.round(grow*32)][color];
-          ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
-          const darkAlpha=(.15+strength*.69*clear)*smooth((distanceToSection-mergeCore*.32)/(mergeCore*.68+step));
+          ctx.fillStyle=mergingPalette[Math.round(grow*32)][color];ctx.globalAlpha=baseAlpha+(1-baseAlpha)*grow;ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
+          const darkAlpha=(.15+strength*.69*clear)*darkFade;
           if(darkAlpha>0)mergedDots.push([x,y,dotRadius,color,darkAlpha]);
         }else{
-          ctx.fillStyle=darkPalette[color];ctx.globalAlpha=.15+strength*.69*clear;
-          ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=darkPalette[color];ctx.globalAlpha=.15+strength*.69*clear;ctx.beginPath();ctx.arc(x,y,dotRadius,0,Math.PI*2);ctx.fill();
         }
       }
     }
     for(const [x,y,rad,color,alpha] of mergedDots){ctx.fillStyle=darkPalette[color];ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill()}
     ctx.globalAlpha=1;dirty=false;
   }
+  let progressDirty=true;
   function loop(now){
     frame=0;
+    if(progressDirty){progressDirty=false;const total=document.documentElement.scrollHeight-innerHeight;progress.style.transform='scaleX('+(total>0?clamp(scrollY/total):0)+')';}
     if(!document.hidden&&(!paused||dirty)&&now-last>41){last=now;render(now)}
     if(!document.hidden&&(!paused||dirty))frame=requestAnimationFrame(loop);
   }
   function start(){if(!frame)frame=requestAnimationFrame(loop)}
-  function onScroll(){updateSectionEdge();const total=document.documentElement.scrollHeight-innerHeight;progress.style.transform='scaleX('+(total>0?clamp(scrollY/total):0)+')';
-    dirty=true;start()}
+  function onScroll(){progressDirty=true;dirty=true;start()}
   if(ctx){resize();updateSectionEdge();document.documentElement.classList.add('canvas-ready');render(performance.now());start();
     addEventListener('resize',()=>{resize();onScroll()});
     if(window.visualViewport)visualViewport.addEventListener('resize',()=>{resize();onScroll()},{passive:true});
