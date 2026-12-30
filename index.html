@@ -168,6 +168,15 @@ header.is-floating.on-dark .brand span{color:#e0655e}
   .footer strong{font-size:20.079px}
   .footer p,.footer a{font-size:11.349px}
 }
+
+/* No browser tap flash on navigation; preserve the keyboard focus indicator. */
+header a{-webkit-tap-highlight-color:transparent;tap-highlight-color:transparent}
+header a:focus{outline:2px solid var(--red);outline-offset:5px}
+@supports selector(:focus-visible){
+  header a:focus:not(:focus-visible){outline:none}
+  header a:focus-visible{outline:2px solid var(--red);outline-offset:5px}
+}
+#home:focus,#about:focus,#projects:focus{outline:none}
 </style>
 </head>
 <body>
