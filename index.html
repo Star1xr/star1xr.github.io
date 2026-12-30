@@ -125,6 +125,47 @@ header.is-floating.on-dark::before{background-color:rgba(24,60,45,.49)}
 header.is-floating.on-dark .brand span{color:#e0655e}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.is-floating::before{background-color:#c3cbbf}header.is-floating.on-dark::before{background-color:#244a39}}
 @media(max-width:620px){.header-slot{height:67px}header{height:67px}header::before{top:7px;height:53px;width:calc(100vw - 20px)}}
+
+/* Compact tablet layout: approximately 75% of desktop-scale typography and spacing,
+   without browser zoom or changing the document-coordinate animation canvas. */
+@media (min-width:680px) and (max-width:1800px) and (min-height:600px) and (pointer:coarse){
+  html{scroll-padding-top:68px}
+  .shell{max-width:1080px;padding:0 clamp(17px,5vw,60px)}
+  .header-slot,header{height:57px}
+  header{width:calc(min(100%,1080px) - 2 * clamp(17px,5vw,60px))}
+  header::before{top:6px;height:45px;border-radius:17px;width:calc(100vw - 24px)}
+  .brand{font-size:19px}
+  nav{font-size:13px;gap:clamp(15px,2.25vw,34px)}
+  nav a{padding:11px 0}
+  .hero{min-height:clamp(375px,82svh,630px);padding:clamp(51px,7.5vh,84px) 0 20px}
+  .hero-main{gap:26px}
+  .hero-content{max-width:525px}
+  .kicker,.small-label{font-size:12px}
+  .kicker{margin-bottom:18px}
+  .hero h1{font-size:clamp(63px,10.125vw,135px);margin-bottom:23px}
+  .hero-desc{font-size:clamp(23px,2.475vw,35px)}
+  .hero-copy{max-width:330px;font-size:14px;margin-top:17px}
+  html.new-year .new-year-note{margin-top:17px;padding:7px 10px;gap:8px;font-size:11px}
+  .new-year-note svg{width:18px;height:18px}
+  .new-year-note .season-date{font-size:10px}
+  .hero-bottom{margin-top:32px;padding-top:13px;font-size:12px;gap:14px}
+  .section{padding:clamp(52px,6vw,83px) 0;gap:clamp(24px,5.25vw,75px)}
+  .section-label{font-size:12px}
+  .about-surface .section-label{margin-top:10px}
+  h2{font-size:clamp(36px,5.1vw,69px);margin-bottom:18px}
+  .lede{font-size:clamp(16px,1.5vw,21px);margin-bottom:25px}
+  .focus{margin-top:27px}
+  .focus-row{gap:14px;padding:14px 0}
+  .focus-row strong{font-size:12px}
+  .focus-row span{font-size:15px}
+  .projects p{font-size:16px}
+  .projects .release{max-width:460px}
+  .release{margin-top:26px;padding:15px 0;font-size:12px;gap:10px}
+  .release i{width:10px;height:10px}
+  .footer{padding:25px 0 33px;gap:18px}
+  .footer strong{font-size:19px}
+  .footer p,.footer a{font-size:12px}
+}
 </style>
 </head>
 <body>
